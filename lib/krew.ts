@@ -3,6 +3,7 @@ import * as core from "@actions/core";
 import * as tc from "@actions/tool-cache";
 import { mapOS, mapArch, download } from "./utils";
 import { exec } from "child_process";
+import { installPlugins } from "./plugins";
 
 export async function setupKrew(plugins: string[]) {
   const osPlatform = platform();
@@ -29,7 +30,7 @@ export async function setupKrew(plugins: string[]) {
   krewVersion = await installKrew(cachedPath, binary);
   core.setOutput("krew-version", krewVersion);
 
-  const installedPlugins = await installPlugins(cachedPath, binary, plugins);
+  const installedPlugins = await installPlugins(`${homedir()}/.krew`, plugins);
   core.setOutput("krew-plugins", JSON.stringify(installedPlugins));
 }
 
@@ -51,44 +52,6 @@ function installKrew(cachedPath: string, binary: string): Promise<string> {
         const version = tagLine?.[0].split(/\s+/)[1];
 
         resolve(version || "latest");
-      });
-    });
-  });
-}
-
-async function installPlugins(
-  cachedPath: string,
-  binary: string,
-  plugins: string[]
-): Promise<Record<string, string>[]> {
-  const krewBin = `${homedir()}/.krew/bin`;
-  // parallel installs will not work, so we do have to await within the loop
-  const installed: Record<string, string>[] = [];
-  for (const plugin of plugins) {
-    installed.push(await installPlugin(krewBin, plugin));
-  }
-  return installed;
-}
-
-function installPlugin(
-  krewBin: string,
-  plugin: string
-): Promise<Record<string, string>> {
-  return new Promise((resolve, reject) => {
-    core.info(`Attempting to install plugin: ${plugin}…`);
-    exec(`${krewBin}/kubectl-krew install ${plugin}`, (e) => {
-      if (e) {
-        return reject(e);
-      }
-
-      const pluginBin = `kubectl-${plugin.replace("-", "_")}`;
-      exec(`${krewBin}/${pluginBin} version`, (e, stdout) => {
-        if (e) {
-          resolve({ [plugin]: "unknown" });
-        }
-
-        core.debug(stdout);
-        resolve({ [plugin]: stdout });
       });
     });
   });
