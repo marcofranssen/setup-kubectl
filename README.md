@@ -12,7 +12,7 @@ Installs the latest `stable` release.
 steps:
   - uses: marcofranssen/setup-kubectl@v2.0.0
     id: kubectl
-  - run: echo ${{ steps.kubectl.output.kubectl-version }}
+  - run: echo ${{ steps.kubectl.outputs.kubectl-version }}
 ```
 
 ### Install latest
@@ -24,8 +24,8 @@ steps:
   - uses: marcofranssen/setup-kubectl@v2.0.0
     id: kubectl
     with:
-      kubectl-version: latest
-  - run: echo ${{ steps.kubectl.output.kubectl-version }}
+      kubectlVersion: latest
+  - run: echo ${{ steps.kubectl.outputs.kubectl-version }}
 ```
 
 ### Install specific version
@@ -37,34 +37,38 @@ steps:
   - uses: marcofranssen/setup-kubectl@v2.0.0
     id: kubectl
     with:
-      kubectl-version: v1.24.5
+      kubectlVersion: v1.24.5
 ```
 
 ### Install krew
 
-Install `krew` allong with kubectl.
+Install `krew` along with kubectl.
 
 ```yaml
 steps:
   - uses: marcofranssen/setup-kubectl@v2.0.0
+    id: kubectl
     with:
-      enable-plugins: true
-  - run: echo ${{ steps.kubectl.output.krew-version }}
+      enablePlugins: true
+  - run: echo ${{ steps.kubectl.outputs.krew-version }}
   - run: kubectl krew install aws-auth
 ```
 
 ### Install plugins
 
-Install `krew` allong with `kubectl` and some plugins.
+Install `krew` along with `kubectl` and some plugins.
 
 ```yaml
 steps:
   - uses: marcofranssen/setup-kubectl@v2.0.0
+    id: kubectl
     with:
-      enable-plugins: true
+      enablePlugins: true
       plugins: aws-auth,grep
-  - run: echo ${{ steps.kubectl.output.krew-version }}
-  - run: echo ${{ fromJson(steps.kubectl.output.krew-plugins) }}
+  - run: echo ${{ steps.kubectl.outputs.krew-version }}
+  - run: echo "$KREW_PLUGINS"
+    env:
+      KREW_PLUGINS: ${{ steps.kubectl.outputs.krew-plugins }}
   - run: kubectl aws-auth version
 ```
 
