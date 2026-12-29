@@ -19,7 +19,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v7.2.0
         with:
-          node-version: '24'
+          node-version: "24"
 
       - name: Setup pnpm
         run: npm install --location=global pnpm
@@ -43,7 +43,7 @@ jobs:
       matrix:
         # os: [ubuntu-22.04, macos-12, windows-2022]
         os: [ubuntu-22.04, macos-15]
-        version: [v1.31.13, v1.32.9, v1.33.5, v1.34.1,stable, latest]
+        version: [v1.37.4, stable, latest]
         enablePlugins: [true, false]
 
     runs-on: ${{ matrix.os }}
@@ -54,7 +54,7 @@ jobs:
       contents: read
 
     env:
-      AWS_CSM_ENABLED: 'true'
+      AWS_CSM_ENABLED: "true"
 
     steps:
       - name: Check out code
