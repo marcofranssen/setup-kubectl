@@ -27,6 +27,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install
 
+      - name: Test plugin caching
+        run: node --test test/plugins.test.mjs
+
       - name: Check diff is up to date
         run: |
           pnpm build
